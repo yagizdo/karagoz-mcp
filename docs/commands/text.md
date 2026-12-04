@@ -34,7 +34,7 @@ Text with any other character, such as `ğ` or an emoji, is pasted instead, all 
 {"device":"emulator-5554","text":"aği 😀 中"}
 ```
 
-Android's own `adb shell input text` does not type these characters. On Android 17 it typed nothing, not even ASCII letters next to them, and exited 255 with `java.lang.NullPointerException: Attempt to get length of null array`.
+Android's own `adb shell input text` does not type these characters. On Android 17 it typed nothing, not even ASCII letters next to them, and exited 255 with `java.lang.NullPointerException: Attempt to get length of null array`. Nor does Android have a shell command that sets the clipboard: `adb shell cmd clipboard` prints `No shell command implementation.` To type these characters on a phone with plain adb, you need something of your own on the device, such as another keyboard app or a helper like karagoz's. The emulator has one more way in, the computer's clipboard: copy the text on the computer, bring the emulator window to the front so it picks up the clipboard, then run `adb shell input keyevent 279` (paste).
 
 Control characters other than newline and tab fail before anything is typed:
 

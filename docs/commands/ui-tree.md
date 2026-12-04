@@ -82,7 +82,7 @@ What the tree covers is what uiautomator covers: the focused window, and nodes v
 {"error":{"code":"CAPTURE_FAILED","message":"the screen did not go idle within uiautomator's 10 s wait (an animation or live content kept changing it); uiautomator: ERROR: could not get idle state."}}
 ```
 
-`adb shell uiautomator dump` printed the same `ERROR: could not get idle state.` there, and exited 0. `--text` and `--id` read the tree first, so a tap by text or id fails the same way and taps nothing. [`screenshot`](screenshot.md) and a tap by coordinates do not read the tree, and both worked. karagoz does not retry this failure and has no option for the wait. Stop what is changing, then read again: after a tap on the Stop button by its coordinates, the next read returned the tree.
+`adb shell uiautomator dump` printed the same `ERROR: could not get idle state.` there, and exited 0. `--text` and `--id` read the tree first, so a tap by text or id fails the same way and taps nothing. [`screenshot`](screenshot.md) and a tap by coordinates do not read the tree, and both worked. So did plain adb's `adb exec-out screencap -p` and `adb shell input tap`. Setting the three animation scales to 0 did not help: the dump still failed while the stopwatch ran. karagoz does not retry this failure and has no option for the wait. Stop what is changing, then read again: after a tap on the Stop button by its coordinates, the next read returned the tree.
 
 **Notes**
 
