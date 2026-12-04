@@ -63,12 +63,15 @@ Early development. Every command runs on all four targets, except `install-runne
 
 ## Guides
 
-The website has a guide for each of these tasks:
+The website has guides for these tasks and errors:
 
 - [Let Claude Code control an Android emulator](https://karagozmcp.com/docs/guides/claude-code-android-emulator/?utm_source=github&utm_medium=readme)
 - [Read an Android screen as JSON and tap by text](https://karagozmcp.com/docs/guides/android-screen-json/?utm_source=github&utm_medium=readme)
 - [Drive an iOS simulator from the command line](https://karagozmcp.com/docs/guides/ios-simulator-command-line/?utm_source=github&utm_medium=readme)
 - [Let an AI agent drive a real iPhone](https://karagozmcp.com/docs/guides/ai-agent-iphone/?utm_source=github&utm_medium=readme)
+- [Type Unicode text when adb shell input text fails](https://karagozmcp.com/docs/guides/adb-input-text-unicode/?utm_source=github&utm_medium=readme)
+- [uiautomator dump: could not get idle state](https://karagozmcp.com/docs/guides/uiautomator-could-not-get-idle-state/?utm_source=github&utm_medium=readme)
+- [Connect Cursor to an iOS simulator with MCP](https://karagozmcp.com/docs/guides/cursor-ios-simulator/?utm_source=github&utm_medium=readme)
 
 ---
 
