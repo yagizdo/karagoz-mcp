@@ -243,7 +243,7 @@ Every command except `devices`, `doctor` and `mcp` works on one device. When mor
 
 ## Output and errors
 
-Every command prints one line of JSON on stdout: its result with exit code `0`, or `{"error":{"code":"<CODE>","message":"<text>"}}` with exit code `1`. Branch on `error.code`, not on the message. At a terminal, `devices` and `doctor` print a summary instead and the other commands indent their JSON; when stdout is not a terminal, as in a pipe, the line is printed.
+Every command prints one line of JSON on stdout: its result with exit code `0`, or `{"error":{"code":"<CODE>","message":"<text>"}}` with exit code `1`. Branch on `error.code`, not on the message. At a terminal, `devices` and `doctor` print a summary instead, the other commands indent their JSON, and an error prints as text; when stdout is not a terminal, as in a pipe, the line is printed.
 
 [Output, arguments and coordinates](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/output.md) · [Error codes](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/error-codes.md) · [Known limitations](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/known-limitations.md)
 

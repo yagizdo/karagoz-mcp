@@ -5,6 +5,7 @@ import pkg from '../package.json' with { type: 'json' };
 import { cancellation } from './cancellation.js';
 import { check, commands, envelope } from './commands.js';
 import { KaragozError } from './errors.js';
+import { errorText } from './terminal.js';
 import { refresh, updateCheck } from './update.js';
 
 // Set when a command succeeds: the update notice follows a result, never an error or the MCP server.
@@ -65,8 +66,13 @@ try {
   }
 } catch (err) {
   const error = envelope(err);
-  process.stdout.write(`${JSON.stringify({ error })}\n`);
-  process.stderr.write(`karagoz: ${error.message}\n`);
+  // Both streams on one terminal would show a person the message twice, once as JSON (K80).
+  if (process.stdout.isTTY && process.stderr.isTTY) {
+    process.stderr.write(`${errorText(error)}\n`);
+  } else {
+    process.stdout.write(`${JSON.stringify({ error })}\n`);
+    process.stderr.write(`karagoz: ${error.message}\n`);
+  }
   process.exitCode = 1;
 }
 

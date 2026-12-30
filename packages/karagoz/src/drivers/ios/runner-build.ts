@@ -115,6 +115,11 @@ async function chooseTeam(wanted: string | undefined): Promise<string> {
   throw new KaragozError('INVALID_ARGS', `Xcode lists more than one team: ${listed}. Pick one with --team <ID>.`);
 }
 
+// xcodebuild says "No Accounts" also for an account that Xcode lists but whose sign-in is missing from the keychain
+// (measured). Checked only after a failure: a team whose certificate and profile are on this Mac builds without one.
+const NO_ACCOUNT =
+  'Xcode has no Apple account it can use. Sign in at Xcode > Settings > Accounts, then run install-runner again. If the account is already listed there, sign in to it again.';
+
 // Copies the project into derived/project and builds it for testing there; extra holds the destination and, for an
 // iPhone, the signing settings.
 async function build(dev: string, derived: string, extra: string[]): Promise<void> {
@@ -160,11 +165,19 @@ async function build(dev: string, derived: string, extra: string[]): Promise<voi
     if ('code' in err && err.code === 'ENOENT') {
       throw new KaragozError('HELPER_FAILED', xcodebuild(dev).missing);
     }
-    const errors = output.split('\n').filter((line) => line.includes('error:'));
-    const reason = (
-      errors.length ? [...new Set(errors.map((line) => line.trim()))].slice(0, 3).join(' ') : err.message
-    ).slice(0, 300);
-    throw new KaragozError('HELPER_FAILED', `the runner build failed: ${reason} (log: ${log})`);
+    // A signing error names karagoz's own copy of the project and its target, which tell the reader nothing.
+    const errors = output
+      .split('\n')
+      .filter((line) => line.includes('error:'))
+      .map((line) =>
+        line
+          .trim()
+          .replace(/^.*\.xcodeproj: error: /, '')
+          .replace(/ \(in target .* from project .*\)$/, ''),
+      );
+    const lines = (errors.length ? [...new Set(errors)].slice(0, 3) : [err.message]).map((line) => line.slice(0, 300));
+    if (errors.some((line) => line.startsWith('No Accounts:'))) lines.unshift(NO_ACCOUNT);
+    throw new KaragozError('HELPER_FAILED', `the runner build failed: ${lines.join('\n')}\nLog: ${log}`);
   }
 }
 

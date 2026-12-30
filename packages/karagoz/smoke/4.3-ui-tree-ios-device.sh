@@ -136,11 +136,17 @@ refuses "bad --team" INVALID_ARGS "10-character" install-runner --device P1 --te
 rm "$tmp/home/Library/Preferences/com.apple.dt.Xcode.plist"
 out=$(k install-runner --device P1 --team DDDDD44444) || fail "--team without a listed team exited non-zero: $out"
 
-# 2. Failures. A build error carries xcodebuild's error line; devicectl's refusal is INSTALL_FAILED, and its Developer
+# 2. Failures. A build error carries xcodebuild's error lines, each on its own without the project path and target, and
+# says what to do when Xcode has no account; devicectl's refusal is INSTALL_FAILED, and its Developer
 # Mode text is DEVICE_NOT_READY.
 teams 'ABCDE12345:Some Team:false'
-echo "error: No Accounts: Add a new account in Accounts settings. (in target 'KaragozRunner' from project 'KaragozRunner')" > "$fake/build-error"
-refuses "build error" HELPER_FAILED "No Accounts: Add a new account in Accounts settings." install-runner --device P1
+for text in "No Accounts: Add a new account in Accounts settings." "No profiles for 'x' were found."; do
+  echo "/a b/KaragozRunner.xcodeproj: error: $text (in target 'KaragozRunner' from project 'KaragozRunner')"
+done > "$fake/build-error"
+refuses "build error" HELPER_FAILED "sign in to it again.
+No Accounts: Add a new account in Accounts settings.
+No profiles for 'x' were found.
+Log: $tmp/home/" install-runner --device P1
 rm "$fake/build-error"
 printf 'echo "ERROR: The app could not be installed." >&2; exit 1\n' > "$fake/install"
 refuses "install refused" INSTALL_FAILED "could not be installed" install-runner --device P1

@@ -2,8 +2,8 @@ import { styleText } from 'node:util';
 import { hint, NO_DEVICE, type listAll } from './devices.js';
 import type { doctor } from './doctor.js';
 
-// What a person at a terminal sees from doctor and devices instead of the JSON line (K68). styleText drops the colors
-// when stdout is not a terminal or NO_COLOR is set.
+// What a person at a terminal sees from doctor, devices and a failed command instead of the JSON line (K68, K80).
+// styleText drops the colors when stdout is not a terminal or NO_COLOR is set.
 // ponytail: Node 22 before 22.8 ignores NO_COLOR here (styleText checks the stream from 22.8); lift with the engine floor.
 
 type Report = Awaited<ReturnType<typeof doctor>>;
@@ -22,6 +22,12 @@ const words = (...parts: (string | undefined)[]) => parts.filter((part) => part)
 const broken = (status: string) => status === 'missing' || status === 'failed';
 const worst = (notes: Note[]): Mark =>
   notes.some(([mark]) => mark === 'error') ? 'error' : notes.length ? 'warn' : 'ok';
+
+// A failed command: its code, then the message with its own line breaks.
+export function errorText({ code, message, reason }: { code: string; message: string; reason: string | undefined }) {
+  const title = reason ? `${code} (${reason})` : code;
+  return [`${sign('error')} ${title}`, ...message.split('\n').map((line) => `  ${line}`)].join('\n');
+}
 
 type Section = { mark: Mark; title: string; notes: Note[] };
 
