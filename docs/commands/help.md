@@ -31,4 +31,4 @@ Docs: https://github.com/yagizdo/karagoz-mcp/blob/main/docs/commands/tap.md
 
 There is no MCP tool for it: an MCP client already gets every tool's description and parameters from the server.
 
-**Errors:** `UNKNOWN_COMMAND` when the command does not exist.
+**Errors:** `UNKNOWN_COMMAND` when the command does not exist. For a typo the message names the closest command (`unknown command 'holp'. Did you mean help?`); karagoz never runs it for you.

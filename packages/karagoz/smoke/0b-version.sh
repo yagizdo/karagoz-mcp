@@ -1,6 +1,6 @@
 #!/bin/sh
-# Step 0b: the built CLI prints the package version, a bad flag fails with JSON on stdout, and help names every command
-# and describes every option.
+# Step 0b: the built CLI prints the package version, a bad flag fails with JSON on stdout, help names every command and
+# describes every option, and a mistyped command gets the closest one as a suggestion.
 set -e
 cd "$(dirname "$0")/.."
 npm run --silent build
@@ -33,6 +33,13 @@ node -e '
   }
   const unknown = run("help", "constructor");
   if (unknown.status === 0 || JSON.parse(unknown.stdout).error.code !== "UNKNOWN_COMMAND") fail("help constructor: " + unknown.stdout);
+  // A wrong letter, swapped letters, the MCP tool spelling, and a word close to nothing.
+  const lists = "karagoz help lists the commands.";
+  for (const [typed, hint] of [["holp", "Did you mean help?"], ["hlep", "Did you mean help?"], ["ui_tree", "Did you mean ui-tree?"], ["nope", lists], ["xy", lists]])
+    for (const args of [[typed], ["help", typed]]) {
+      const { error } = JSON.parse(run(...args).stdout);
+      if (error.code !== "UNKNOWN_COMMAND" || !error.message.endsWith(". " + hint)) fail(args.join(" ") + ": " + JSON.stringify(error));
+    }
 ' || exit 1
 
-echo "ok: karagoz $got, help"
+echo "ok: karagoz $got, help, suggestions"

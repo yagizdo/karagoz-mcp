@@ -36,6 +36,31 @@ const OPTIONS: Record<string, [form: string, about: string]> = {
   team: ['--team <ID>', 'Apple team ID to sign with. Default: the only team in Xcode, else the only paid one'],
 };
 
+// Levenshtein distance: how many letters to add, drop or change to turn a into b.
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 0; i < a.length; i++) {
+    const next = [i + 1];
+    for (let j = 0; j < b.length; j++) {
+      const change = (row[j] ?? 0) + (a[i] === b[j] ? 0 : 1);
+      next.push(Math.min(change, (row[j + 1] ?? 0) + 1, (next[j] ?? 0) + 1));
+    }
+    row = next;
+  }
+  return row[b.length] ?? 0;
+}
+
+// Two letters off, so that swapped ones count; one in a name under four letters, where two would match anything.
+export function unknownCommand(typed: string): KaragozError {
+  const limit = typed.length < 4 ? 1 : 2;
+  const [closest] = names
+    .map((name) => ({ name, off: distance(typed, name) }))
+    .filter(({ off }) => off <= limit)
+    .sort((a, b) => a.off - b.off);
+  const hint = closest ? `Did you mean ${closest.name}?` : 'karagoz help lists the commands.';
+  return new KaragozError('UNKNOWN_COMMAND', `unknown command '${typed}'. ${hint}`);
+}
+
 function usage(name: string, { args, argsOptional }: Entry) {
   const form = args.map((arg) => `<${arg}>`).join(' ');
   return [name, argsOptional ? `[${form}]` : form].filter((part) => part).join(' ');
@@ -66,7 +91,7 @@ export function helpText(name?: string): string {
     ].join('\n');
   }
   const entry = Object.hasOwn(entries, name) ? entries[name] : undefined;
-  if (!entry) throw new KaragozError('UNKNOWN_COMMAND', `unknown command '${name}'`);
+  if (!entry) throw unknownCommand(name);
   const options = Object.keys(entry.options).map(
     (key) => OPTIONS[key] ?? ([`--${key}`, ''] satisfies [string, string]),
   );

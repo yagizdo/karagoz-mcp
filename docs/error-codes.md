@@ -7,7 +7,7 @@ The set is closed. Any failure without a code of its own is reported as `INTERNA
 | Code | Meaning | From |
 | --- | --- | --- |
 | `NO_COMMAND` | No command given. The message lists the commands. | all |
-| `UNKNOWN_COMMAND` | The command name is not known. | all |
+| `UNKNOWN_COMMAND` | The command name is not known. The message suggests the closest command when the name is one or two letters off. | all |
 | `INVALID_ARGS` | Missing, extra, malformed or unknown arguments, an unknown key name or one with no iOS key (`BACK`; on an iPhone also a key that types no character, such as `DPAD_UP` or `F1`), an app path that is not an existing `.apk` or `.ipa` file or `.app` directory, an app for the other platform, a screenshot `--out` that does not end in `.png`, a `text` whose request to karagoz's runner would pass 1 MiB, a malformed package name, a `--since` that is not Unix time in seconds, a `--lines` outside 1 to 999999999, a `--team` that is not a 10-character team ID, or no `--team` when Xcode lists several teams and not exactly one paid. | all |
 | `ADB_NOT_FOUND` | No `adb` found. See [Requirements](requirements.md). | all that reach adb |
 | `ADB_TIMEOUT` | adb did not answer in time: 10 s per call, 20 s for a `ui-tree` read, 10 s plus the duration for a long press or swipe, 30 s plus 1 s per started MB for `install`, 30 s for the start in `launch` and `open-url`. The message suggests `adb kill-server`; for `ui-tree` the cause is more often a stuck dump, and for `install` an install prompt on the phone, which the message names first. | all that reach adb |

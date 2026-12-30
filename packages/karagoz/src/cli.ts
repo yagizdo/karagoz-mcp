@@ -5,7 +5,7 @@ import pkg from '../package.json' with { type: 'json' };
 import { cancellation } from './cancellation.js';
 import { check, commands, envelope } from './commands.js';
 import { KaragozError } from './errors.js';
-import { helpText, names } from './help.js';
+import { helpText, names, unknownCommand } from './help.js';
 import { errorText } from './terminal.js';
 import { refresh, updateCheck } from './update.js';
 
@@ -41,7 +41,7 @@ try {
     } else {
       // hasOwn: a plain object also answers 'constructor', 'toString' and the rest of Object.prototype.
       const command = Object.hasOwn(commands, name) ? commands[name] : undefined;
-      if (!command) throw new KaragozError('UNKNOWN_COMMAND', `unknown command '${name}'`);
+      if (!command) throw unknownCommand(name);
       const given = check(name, command, values, rest);
       // Ctrl-C reaches only the terminal's process group, not the iPhone runner's detached start: the abort kills it,
       // then the process exits as the signal would have (K41).
