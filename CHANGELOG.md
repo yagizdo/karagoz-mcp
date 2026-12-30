@@ -2,6 +2,19 @@
 
 All notable changes to karagoz-mcp are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-30
+
+### Added
+
+- `karagoz help` lists the commands. `karagoz help <command>`, or `--help` after a command, shows that command's options and links to its page. With `--help` the command itself does not run ([`155de10`](https://github.com/yagizdo/karagoz-mcp/commit/155de10))
+- A mistyped command gets the closest name as a suggestion: `ui_tree` answers `Did you mean ui-tree?` ([`155de10`](https://github.com/yagizdo/karagoz-mcp/commit/155de10))
+
+### Changed
+
+- At a terminal, a failed command prints its error code and message once, as text on stderr. Before, the message appeared twice, once inside a JSON line on stdout. The JSON line is still there for pipes, for the MCP server and whenever stdout or stderr is redirected ([`155de10`](https://github.com/yagizdo/karagoz-mcp/commit/155de10))
+- When the build of karagoz's iPhone runner fails, the message puts each xcodebuild error on its own line. If Xcode has no Apple account it can use, the message says where to sign in ([`155de10`](https://github.com/yagizdo/karagoz-mcp/commit/155de10))
+- The `text` page says what plain adb needs to type non-ASCII text, and the `ui-tree` page says that turning off animations does not help on a screen that keeps changing. The MCP page lists the `tree` argument on the six input tools, and the README links three more guides ([`402f393`](https://github.com/yagizdo/karagoz-mcp/commit/402f393))
+
 ## [0.5.1] - 2026-11-22
 
 ### Added
@@ -115,6 +128,7 @@ Needs Node 22 or newer, adb for Android, and Xcode on macOS for iOS. On a simula
 
 As a 0.x release, the JSON output and the error codes may still change in a minor version.
 
+[0.6.0]: https://github.com/yagizdo/karagoz-mcp/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/yagizdo/karagoz-mcp/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/yagizdo/karagoz-mcp/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/yagizdo/karagoz-mcp/compare/v0.3.2...v0.4.0
