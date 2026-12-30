@@ -1,6 +1,6 @@
 #!/bin/sh
-# Terminal output: at a terminal, doctor and devices print text with ✓ ! ✗ marks and other commands indented
-# JSON; piped, every command prints its one JSON line. A pseudo-terminal from script(1) stands in for the terminal.
+# Terminal output: at a terminal, doctor and devices print text with ✓ ! ✗ marks, other commands indented JSON and an
+# error its code and message once; piped, every command prints its one JSON line. A pseudo-terminal from script(1) stands in for the terminal.
 # Every adb and Xcode tool here is a fake; no device needed.
 set -e
 cd "$(dirname "$0")/.."
@@ -128,17 +128,24 @@ line=$(run key HOME --device FAKE0001)
 got=$(tty key HOME --device FAKE0001)
 is 'indented json' "$(printf '%s' "$line" | node -e 'console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(0, "utf8")), null, 2))')"
 
-# 6. An error at a terminal is the one-line envelope with exit 1, not indented (AGENTS.md error contract).
+# 6. An error with only stdout at a terminal is the one-line envelope with exit 1, not indented (AGENTS.md error
+# contract); with stderr there too it is the code and the message, once and without JSON.
 tty_err tap
 [ "$st" -ne 0 ] || { echo "FAIL: tap with no arguments exited 0 at a terminal: $got"; exit 1; }
 got=$(printf '%s' "$got" | node -e '
   const out = require("fs").readFileSync(0, "utf8").trimEnd();
   try { console.log(out.includes("\n") ? "not-one-line" : JSON.parse(out).error.code) } catch { console.log("not-json") }
 ')
-is 'error at a terminal' INVALID_ARGS
+is 'error at a terminal, stderr elsewhere' INVALID_ARGS
+extra=NO_COLOR=1
+message=$(run tap 2>/dev/null | node -e 'console.log(JSON.parse(require("fs").readFileSync(0, "utf8")).error.message)')
+got=$(tty tap)
+is 'error at a terminal' "✗ INVALID_ARGS
+  $message"
+extra=
 
 # 7. Colors at a terminal, none with NO_COLOR (step 2).
 got=$(tty doctor | head -1)
 is color "[$(printf '\033[32m✓\033[39m')] adb 37.0.1-15733141 from ANDROID_HOME"
 
-echo "ok: piped line, doctor text, no adb, devices text, no devices, indented json, error envelope, colors"
+echo "ok: piped line, doctor text, no adb, devices text, no devices, indented json, error envelope, error text, colors"

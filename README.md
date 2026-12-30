@@ -235,15 +235,16 @@ Once the server is registered, describe the task to your agent. It reads the scr
 | [`doctor`](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/commands/doctor.md) | Report which adb and Xcode karagoz uses |
 | [`install-runner`](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/commands/install-runner.md) | Build karagoz's runner and install it on an iPhone |
 | [`uninstall-runner`](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/commands/uninstall-runner.md) | Remove karagoz's runner from an iPhone or a simulator |
+| [`help`](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/commands/help.md) | Show the commands, or one command and its options |
 | [`mcp`](#mcp-server) | Start the MCP server on stdio |
 
-Every command except `devices`, `doctor` and `mcp` works on one device. When more than one is listed, pick it with `--device <id or name>` or `KARAGOZ_DEVICE`: [Device selection](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/device-selection.md).
+Every command except `devices`, `doctor`, `help` and `mcp` works on one device. When more than one is listed, pick it with `--device <id or name>` or `KARAGOZ_DEVICE`: [Device selection](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/device-selection.md).
 
 ---
 
 ## Output and errors
 
-Every command prints one line of JSON on stdout: its result with exit code `0`, or `{"error":{"code":"<CODE>","message":"<text>"}}` with exit code `1`. Branch on `error.code`, not on the message. At a terminal, `devices` and `doctor` print a summary instead and the other commands indent their JSON; when stdout is not a terminal, as in a pipe, the line is printed.
+Every command except `help` and `mcp` prints one line of JSON on stdout: its result with exit code `0`, or `{"error":{"code":"<CODE>","message":"<text>"}}` with exit code `1`. Branch on `error.code`, not on the message. At a terminal, `devices` and `doctor` print a summary instead, the other commands indent their JSON, and an error prints as text; when stdout is not a terminal, as in a pipe, the line is printed.
 
 [Output, arguments and coordinates](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/output.md) · [Error codes](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/error-codes.md) · [Known limitations](https://github.com/yagizdo/karagoz-mcp/blob/main/docs/known-limitations.md)
 

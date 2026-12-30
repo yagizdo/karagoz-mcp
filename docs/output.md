@@ -1,8 +1,8 @@
 # Output and errors
 
-Every command prints exactly one line of JSON on stdout and exits, except `mcp`, which speaks JSON-RPC on stdout until stdin closes ([MCP server](mcp.md)).
+Every command prints exactly one line of JSON on stdout and exits, except `mcp`, which speaks JSON-RPC on stdout until stdin closes ([MCP server](mcp.md)), and [`help`](commands/help.md), which prints plain text.
 
-That line is what you get whenever stdout is not a terminal: a pipe, the MCP server, or an agent's shell that runs commands without one (Claude Code's does). When stdout is a terminal, an agent's shell that runs commands in one included, [`devices`](commands/devices.md) and [`doctor`](commands/doctor.md) print a summary for a person instead, and every other command prints the same JSON indented over several lines. An error is the one line either way, and the exit code and stderr do not change.
+That line is what you get whenever stdout is not a terminal: a pipe, the MCP server, or an agent's shell that runs commands without one (Claude Code's does). When stdout is a terminal, an agent's shell that runs commands in one included, [`devices`](commands/devices.md) and [`doctor`](commands/doctor.md) print a summary for a person instead, and every other command prints the same JSON indented over several lines. An error is still the one line, unless stderr is a terminal too: then stderr shows the error code with the message under it, and stdout stays empty. The exit code is the same either way.
 
 - **Success:** the command's result object, exit code `0`.
 - **Failure:** an error object, exit code `1`:
@@ -11,7 +11,7 @@ That line is what you get whenever stdout is not a terminal: a pipe, the MCP ser
   {"error":{"code":"DEVICE_NOT_FOUND","message":"device 'nosuch' from --device matches no device id or name. Listed: emulator-5554 (Medium_Phone_API_36.1)."}}
   ```
 
-  The same message goes to stderr as `karagoz: <message>`. It can span more than one line when it quotes adb or Node output; the stdout line never does.
+  The same message goes to stderr as `karagoz: <message>`. It can span more than one line when it quotes adb, xcodebuild or Node output; the stdout line never does.
 
   `INSTALL_FAILED` from `install` and `UNINSTALL_FAILED` from `uninstall` add a `reason` field with the platform's own code for the failure: Android's code; on an iOS simulator simctl's `<domain>:<code>` (`IXUserPresentableErrorDomain:4`); on an iPhone the `<domain>:<code>` of the deepest error devicectl reports (`MIInstallerErrorDomain:13`); or `SYSTEM_APP` when `uninstall` is asked to remove an iOS system app:
 

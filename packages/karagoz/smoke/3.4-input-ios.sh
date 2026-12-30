@@ -529,7 +529,8 @@ succeeds "runner tap after the runner ended" '{"device":"A1","x":603,"y":1311}'
 touch "$fake/build-fails"
 rcall "$tmp/rhome2" tap 603 1311 --device A1
 refuses HELPER_FAILED "runner build fails"
-says "runner build fails" "the runner build failed: error: the fake build failed (log: "
+says "runner build fails" "the runner build failed: error: the fake build failed
+Log: "
 rm "$fake/build-fails"
 printf '    "com.karagozmcp.runner.xctrunner" =     {\n        CFBundleIdentifier = "com.karagozmcp.runner.xctrunner";\n    };\n' > "$fake/listapps"
 rcall "$tmp/rhome" uninstall-runner --device A1
