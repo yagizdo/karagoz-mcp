@@ -5,6 +5,7 @@ import pkg from '../package.json' with { type: 'json' };
 import { cancellation } from './cancellation.js';
 import { check, commands, envelope } from './commands.js';
 import { KaragozError } from './errors.js';
+import { helpText, names } from './help.js';
 import { errorText } from './terminal.js';
 import { refresh, updateCheck } from './update.js';
 
@@ -14,7 +15,7 @@ let notify = false;
 try {
   // One strict parse over the options of every command, so --version and parseArgs' own errors (a missing value)
   // stay the same for all of them. Which options a command takes is checked after the lookup.
-  const options: ParseArgsOptionsConfig = { version: { type: 'boolean' } };
+  const options: ParseArgsOptionsConfig = { version: { type: 'boolean' }, help: { type: 'boolean' } };
   for (const command of Object.values(commands)) Object.assign(options, command.options);
   const { values, positionals } = parseArgs({ options, allowPositionals: true });
   if (process.env.KARAGOZ_UPDATE_REFRESH === '1') {
@@ -23,13 +24,14 @@ try {
   } else if (values.version) {
     process.stdout.write(`${pkg.version}\n`);
     notify = true;
+  } else if (values.help || positionals[0] === 'help') {
+    // Like --version, it wins over the command and its arguments: karagoz tap --help taps nothing.
+    process.stdout.write(`${helpText(positionals[0] === 'help' ? positionals[1] : positionals[0])}\n`);
+    notify = true;
   } else {
     const [name, ...rest] = positionals;
     if (!name) {
-      throw new KaragozError(
-        'NO_COMMAND',
-        `no command given. Commands: ${[...Object.keys(commands), 'mcp'].join(', ')}`,
-      );
+      throw new KaragozError('NO_COMMAND', `no command given. Commands: ${names.join(', ')}`);
     }
     // mcp is not in the shared table: mcp.ts imports the table, and tools/list would offer mcp (K31).
     if (name === 'mcp') {

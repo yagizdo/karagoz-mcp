@@ -1,6 +1,6 @@
 # Output and errors
 
-Every command prints exactly one line of JSON on stdout and exits, except `mcp`, which speaks JSON-RPC on stdout until stdin closes ([MCP server](mcp.md)).
+Every command prints exactly one line of JSON on stdout and exits, except `mcp`, which speaks JSON-RPC on stdout until stdin closes ([MCP server](mcp.md)), and [`help`](commands/help.md), which prints plain text.
 
 That line is what you get whenever stdout is not a terminal: a pipe, the MCP server, or an agent's shell that runs commands without one (Claude Code's does). When stdout is a terminal, an agent's shell that runs commands in one included, [`devices`](commands/devices.md) and [`doctor`](commands/doctor.md) print a summary for a person instead, and every other command prints the same JSON indented over several lines. An error is still the one line, unless stderr is a terminal too: then stderr shows the error code with the message under it, and stdout stays empty. The exit code is the same either way.
 

@@ -12,6 +12,8 @@ import { KaragozError, type ErrorCode } from './errors.js';
 // A command receives its options as strings, a boolean option as 'true' or 'false'. args names the positional
 // arguments a command takes, in order; run gets exactly that many, or none when argsOptional is set.
 export type Command = {
+  // One line for karagoz help.
+  about: string;
   options: Record<string, { type: 'string' } | { type: 'boolean' }>;
   args: readonly string[];
   // tap, long-press and double-tap can name their target with --text or --id instead of <x> <y>.
@@ -86,23 +88,33 @@ function wait(timeout: string | undefined): number {
 }
 
 export const commands: Record<string, Command> = {
-  devices: { options: {}, args: [], run: () => listAll(), text: async () => devicesText(await listAll(true)) },
+  devices: {
+    about: 'List connected devices',
+    options: {},
+    args: [],
+    run: () => listAll(),
+    text: async () => devicesText(await listAll(true)),
+  },
   screenshot: {
+    about: 'Save a full-resolution PNG and return its path with scale metadata',
     options: { device: { type: 'string' }, out: { type: 'string' } },
     args: [],
     run: ({ device, out }) => screenshot(device, out),
   },
   'ui-tree': {
+    about: 'Return the accessibility tree of the focused window',
     options: { device: { type: 'string' }, detail: { type: 'string' } },
     args: [],
     run: ({ device, detail }) => uiTree(device, detail),
   },
   key: {
+    about: 'Press a key, such as HOME or BACK',
     options: { device: { type: 'string' }, tree: { type: 'boolean' } },
     args: ['key'],
     run: ({ device, tree }, [value = '']) => key(device, value, tree === 'true'),
   },
   tap: {
+    about: 'Tap a point, or a node found by text or id',
     options: {
       device: { type: 'string' },
       text: { type: 'string' },
@@ -116,6 +128,7 @@ export const commands: Record<string, Command> = {
       tap(values.device, target('tap', values, args), undefined, wait(values.timeout), values.tree === 'true'),
   },
   'long-press': {
+    about: 'Press and hold a point or a node',
     options: {
       device: { type: 'string' },
       duration: { type: 'string' },
@@ -136,6 +149,7 @@ export const commands: Record<string, Command> = {
       ),
   },
   'double-tap': {
+    about: 'Tap a point or a node twice',
     options: {
       device: { type: 'string' },
       text: { type: 'string' },
@@ -149,6 +163,7 @@ export const commands: Record<string, Command> = {
       doubleTap(values.device, target('double-tap', values, args), wait(values.timeout), values.tree === 'true'),
   },
   swipe: {
+    about: 'Swipe between two points',
     options: { device: { type: 'string' }, duration: { type: 'string' }, tree: { type: 'boolean' } },
     args: ['x1', 'y1', 'x2', 'y2'],
     run: ({ device, duration, tree }, [x1, y1, x2, y2]) =>
@@ -163,6 +178,7 @@ export const commands: Record<string, Command> = {
       ),
   },
   text: {
+    about: 'Type text into the focused field',
     options: { device: { type: 'string' }, tree: { type: 'boolean' } },
     args: ['text'],
     // A text that starts with - goes after --, where parseArgs stops reading options: karagoz text -- -5.
@@ -172,31 +188,37 @@ export const commands: Record<string, Command> = {
     },
   },
   install: {
+    about: 'Install or replace an app (.apk, .app or .ipa)',
     options: { device: { type: 'string' } },
     args: ['apk'],
     run: ({ device }, [apk = '']) => install(device, apk),
   },
   launch: {
+    about: 'Start an app as its launcher icon does',
     options: { device: { type: 'string' } },
     args: ['package'],
     run: ({ device }, [name = '']) => launch(device, name),
   },
   'open-url': {
+    about: 'Open a URL or deep link in the app that handles it',
     options: { app: { type: 'string' }, device: { type: 'string' } },
     args: ['url'],
     run: ({ app, device }, [url = '']) => openUrl(device, url, app),
   },
   terminate: {
+    about: 'Stop every process of an app',
     options: { device: { type: 'string' } },
     args: ['package'],
     run: ({ device }, [name = '']) => terminate(device, name),
   },
   uninstall: {
+    about: 'Remove an app',
     options: { device: { type: 'string' } },
     args: ['package'],
     run: ({ device }, [name = '']) => uninstall(device, name),
   },
   logs: {
+    about: 'Read the device log',
     options: {
       device: { type: 'string' },
       package: { type: 'string' },
@@ -212,13 +234,21 @@ export const commands: Record<string, Command> = {
         lines === undefined ? undefined : count('--lines', lines),
       ),
   },
-  doctor: { options: {}, args: [], run: () => doctor(), text: async () => doctorText(await doctor()) },
+  doctor: {
+    about: 'Report which adb and Xcode karagoz uses',
+    options: {},
+    args: [],
+    run: () => doctor(),
+    text: async () => doctorText(await doctor()),
+  },
   'install-runner': {
+    about: "Build karagoz's runner and install it on an iPhone",
     options: { device: { type: 'string' }, team: { type: 'string' } },
     args: [],
     run: ({ device, team }) => installRunnerOn(device, team),
   },
   'uninstall-runner': {
+    about: "Remove karagoz's runner from an iPhone or a simulator",
     options: { device: { type: 'string' } },
     args: [],
     run: ({ device }) => uninstallRunnerFrom(device),
